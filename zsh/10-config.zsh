@@ -23,6 +23,7 @@
 : "${DISTROZSH_HISTFILE:=$HOME/.zsh_history}" # history database location
 : "${DISTROZSH_COMMAND_NOT_FOUND:=auto}"  # auto | distro | builtin | off
 : "${DISTROZSH_COMMAND_CORRECTION:=yes}"  # zsh interactive spell correction
+: "${DISTROZSH_TOGGLE_KEY:=^X^P}"          # layout toggle key (bindkey syntax) | none
 
 # ---------------------------------------------------------------------------
 # Debian-style chroot detection (no-op unless /etc/debian_chroot exists)

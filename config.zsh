@@ -42,6 +42,10 @@
 # Location of the history database.
 # DISTROZSH_HISTFILE=~/.zsh_history
 
+# Key that toggles between your layout and oneline (bindkey syntax).
+# Default Ctrl+X Ctrl+P; '^P' restores the pre-2.2 binding; none disables it.
+# DISTROZSH_TOGGLE_KEY='^X^P'
+
 # ---------------------------------------------------------------------------
 # Command-not-found handling
 # ---------------------------------------------------------------------------

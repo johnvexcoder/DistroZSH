@@ -103,7 +103,7 @@ sudo zypper install zsh zsh-autosuggestions zsh-syntax-highlighting
 ## After installation
 
 - Open a new terminal or run `exec zsh`.
-- Press `Ctrl+P` to toggle between the two-line and one-line layouts.
+- Press `Ctrl+X Ctrl+P` to toggle between the two-line and one-line layouts.
 - Edit `~/.config/distrozsh/config.zsh` to change theme, layout and behaviour.
 
 ## Uninstallation

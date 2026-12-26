@@ -4,7 +4,7 @@
 #
 # Renders the prompt once at load time (no subprocesses, no per-keyword
 # overhead) and keeps the terminal title, the optional blank line before the
-# prompt, and the layout toggle (Ctrl+P) in sync.
+# prompt, and the layout toggle (Ctrl+X Ctrl+P by default) in sync.
 #
 # =============================================================================
 
@@ -34,9 +34,12 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# precmd: keep the terminal title fresh and print an optional blank line
+# precmd hook: keep the terminal title fresh and print an optional blank line
 # ---------------------------------------------------------------------------
-precmd() {
+# Registered through add-zsh-hook instead of defining precmd() directly, so
+# hooks from the user, direnv, conda, vte.sh, ... keep working alongside it.
+# ---------------------------------------------------------------------------
+_distrozsh_precmd() {
     if [[ -n "$TERM_TITLE" ]]; then
         print -Pnr -- "$TERM_TITLE"
     fi
@@ -50,13 +53,21 @@ precmd() {
     fi
 }
 
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _distrozsh_precmd
+
 # ---------------------------------------------------------------------------
 # Initial prompt render
 # ---------------------------------------------------------------------------
 _distrozsh_prompt
 
 # ---------------------------------------------------------------------------
-# Layout toggle (Ctrl+P): switch between the active layout and oneline
+# Layout toggle: switch between the active layout and oneline
+# ---------------------------------------------------------------------------
+# Bound to DISTROZSH_TOGGLE_KEY (default Ctrl+X Ctrl+P). Plain Ctrl+P is left
+# alone: in emacs mode it is "previous history line", which many people use
+# constantly. Set DISTROZSH_TOGGLE_KEY='^P' in config.zsh for the old
+# behaviour, or DISTROZSH_TOGGLE_KEY=none to disable the binding.
 # ---------------------------------------------------------------------------
 _toggle_oneline_prompt() {
     if [[ "$DISTROZSH_LAYOUT" == "oneline" ]]; then
@@ -72,4 +83,6 @@ _toggle_oneline_prompt() {
 }
 
 zle -N _toggle_oneline_prompt
-bindkey '^P' _toggle_oneline_prompt
+if [[ "${DISTROZSH_TOGGLE_KEY:=^X^P}" != "none" ]]; then
+    bindkey "$DISTROZSH_TOGGLE_KEY" _toggle_oneline_prompt
+fi

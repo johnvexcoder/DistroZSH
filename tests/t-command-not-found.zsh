@@ -42,6 +42,15 @@ if [[ "$out" == *"bad output format"* ]]; then
     t_fail "builtin: no arithmetic/format errors for '[' on PATH"
 fi
 
+# -- engine internals: results on $REPLY, no subshells ------------------------
+_distrozsh_cnf_levenshtein kitten sitting;   t_eq "$REPLY" "3" "levenshtein: kitten/sitting = 3"
+_distrozsh_cnf_levenshtein abc abc;          t_eq "$REPLY" "0" "levenshtein: identical = 0"
+_distrozsh_cnf_levenshtein abcdef uvwxyz 2;  t_eq "$REPLY" "3" "levenshtein: bounded search returns max+1"
+_distrozsh_cnf_is_swap gti git    && t_ok "swap: gti/git" || t_fail "swap: gti/git"
+_distrozsh_cnf_is_swap abcd badc  && t_fail "swap: two swaps rejected" || t_ok "swap: two swaps rejected"
+_distrozsh_cnf_suggest thta
+t_eq "$REPLY" "that" "suggest: result returned on \$REPLY"
+
 out="$(command_not_found_handler gobuster 2>&1)"
 t_contains "$out" "gobuster" "builtin: no-suggestion path still prints the command"
 

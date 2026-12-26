@@ -61,7 +61,7 @@ symbol — that belongs to Kali.
 ### How do I switch layouts?
 
 Edit `DISTROZSH_LAYOUT` in `config.zsh` (options: `kali`, `oneline`,
-`minimal`, `compact`), or press `Ctrl+P` to toggle the current layout with the
+`minimal`, `compact`), or press `Ctrl+X Ctrl+P` to toggle the current layout with the
 one-line layout.
 
 ### Why is the current directory shown in full?

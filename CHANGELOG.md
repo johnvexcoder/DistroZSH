@@ -5,6 +5,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Performance and correctness pass: faster startup, a usable command-not-found
+fallback, and fixes for long-standing prompt and history issues.
+
+### Changed
+
+- Built-in command-not-found suggestions are about 10-20x faster (0.8-1.5 s
+  down to 45-120 ms on a ~2,700-command `$PATH`). Distances are now returned
+  on `$REPLY` instead of a subshell per candidate, candidates are pruned by
+  length before any distance is computed, and the Levenshtein loop stops as
+  soon as the threshold is exceeded. Suggestions are now sorted.
+- `compinit` runs its full permission audit at most once a day (`compinit -C`
+  otherwise) and the dump is compiled to `zcompdump.zwc`, removing roughly
+  30-40 ms from every shell start. The dump honours `$XDG_CACHE_HOME`.
+- History: `HISTSIZE=50000`, `SAVEHIST=20000` (in-memory history must exceed
+  the on-disk size for `hist_expire_dups_first` to work), plus
+  `extended_history` and `hist_reduce_blanks`.
+- The layout toggle moved from `Ctrl+P` to `Ctrl+X Ctrl+P` so emacs-mode
+  "previous history line" works again. Configurable with
+  `DISTROZSH_TOGGLE_KEY` (`'^P'` restores the old key, `none` disables it).
+
+### Fixed
+
+- The prompt no longer overwrites a user-defined `precmd()`; DistroZSH now
+  registers `_distrozsh_precmd` through `add-zsh-hook`.
+- `DISTROZSH_THEME_ROOT_COLOR` is now applied to the username when running as
+  root in the `kali`, `oneline` and `compact` layouts (it was defined by every
+  theme but never used).
+
 ## [2.1.0] - 2026-09-06
 
 Native command-not-found handling and a first-class developer workflow.

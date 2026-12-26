@@ -121,7 +121,7 @@ DistroZSH is not another Oh My Zsh. There is no framework, no plugin manager, no
 - **Custom themes** — drop a file in `~/.config/distrozsh/themes/` and you're done
 - **Excellent completion** — case-insensitive, colored, menu selection, cached
 - **Smart history** — deduplication, ignore-space, verification, full-history alias
-- **Good key bindings** — Emacs mode, word jumps, `Ctrl+P` to cycle layouts
+- **Good key bindings** — Emacs mode, word jumps, `Ctrl+X Ctrl+P` to toggle layouts
 - **Smart command-not-found** — built-in fallback with "did you mean?" typo suggestions (Levenshtein distance + adjacent-transposition detection) and distribution package-manager install hints
 - **Interactive typo correction** — optional ZSH spell correction (`CORRECT`), on by default, so `~` becomes `~/`, `git sut` becomes `git stash`, and more
 - **Fast startup** — no subprocesses in the prompt, everything built at load time
@@ -206,7 +206,7 @@ See [docs/THEMES.md](docs/THEMES.md) and [docs/LAYOUTS.md](docs/LAYOUTS.md) for 
 
 </div>
 
-Cycle between layouts at any time with **Ctrl+P**.
+Toggle between your layout and `oneline` at any time with **Ctrl+X Ctrl+P** (configurable with `DISTROZSH_TOGGLE_KEY`).
 
 ---
 

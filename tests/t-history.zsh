@@ -25,8 +25,11 @@ DISTROZSH_HISTFILE="$HOME/.custom_history"
 source "$REPO_DIR/zsh/21-history.zsh"
 
 t_eq "$HISTFILE" "$DISTROZSH_HISTFILE" "HISTFILE honours DISTROZSH_HISTFILE"
-t_eq "$HISTSIZE" "1000" "HISTSIZE is 1000"
-t_eq "$SAVEHIST" "2000" "SAVEHIST is 2000"
+t_eq "$HISTSIZE" "50000" "HISTSIZE is 50000"
+t_eq "$SAVEHIST" "20000" "SAVEHIST is 20000"
+t_true '(( HISTSIZE > SAVEHIST ))' "HISTSIZE > SAVEHIST (hist_expire_dups_first needs headroom)"
+t_true '[[ -o extended_history ]]' "extended_history is enabled"
+t_true '[[ -o hist_reduce_blanks ]]' "hist_reduce_blanks is enabled"
 t_true '[[ -o share_history ]]' "share_history is enabled (survives exec zsh)"
 
 HISTFILE="$HISTFILE_BACKUP"

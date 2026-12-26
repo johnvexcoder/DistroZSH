@@ -297,7 +297,7 @@ Installation complete.
     * State recorded in $STATE_FILE
 
 Start a new terminal (or run: exec zsh) to activate the configuration.
-Press Ctrl+P to toggle the prompt between two-line and one-line layouts.
+Press Ctrl+X Ctrl+P to toggle the prompt between two-line and one-line layouts.
 
 Edit $STATE_DIR/config.zsh to change theme, layout and behaviour.
 To remove everything and restore your previous setup: ./uninstall.sh

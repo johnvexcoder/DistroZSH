@@ -14,7 +14,7 @@ DISTROZSH_LAYOUT=minimal
 DISTROZSH_LAYOUT=compact
 ```
 
-You can also press `Ctrl+P` at any time to toggle between your active layout
+You can also press `Ctrl+X Ctrl+P` at any time to toggle between your active layout
 and the one-line layout.
 
 ## Built-in layouts
@@ -62,7 +62,7 @@ variables:
 ```zsh
 # ~/.config/distrozsh/layouts/mine.zsh
 _distrozsh_prompt() {
-    PROMPT="%B%F{${DISTROZSH_THEME_USER_COLOR}}%n%f "
+    PROMPT="%B%(#.%F{${DISTROZSH_THEME_ROOT_COLOR}}.%F{${DISTROZSH_THEME_USER_COLOR}})%n%f "
     PROMPT+="%F{${DISTROZSH_THEME_SEPARATOR_COLOR}}◉"
     PROMPT+="%F{${DISTROZSH_THEME_DISTRO_COLOR}}${DISTROZSH_DISTRO_LABEL}%f "
     PROMPT+="%B%F{${DISTROZSH_THEME_PATH_COLOR}}%~%b%f "
