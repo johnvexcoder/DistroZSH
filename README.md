@@ -27,7 +27,7 @@
   <a href="https://github.com/johnvexcoder/DistroZSH/actions/workflows/ci.yml"><img src="https://github.com/johnvexcoder/DistroZSH/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" />
   <img src="https://img.shields.io/badge/zsh-5.9%2B-brightgreen.svg" alt="ZSH 5.9+" />
-  <img src="https://img.shields.io/badge/version-2.1.0-blue.svg" alt="Version" />
+  <img src="https://img.shields.io/badge/version-2.2.0-blue.svg" alt="Version" />
   <img src="https://img.shields.io/badge/shellcheck-passing-brightgreen.svg" alt="ShellCheck" />
   <img src="https://img.shields.io/badge/framework-free-brightgreen.svg" alt="Framework Free" />
 </p>
@@ -137,7 +137,7 @@ No battery indicator, no clocks, no CPU/RAM graphs, no Docker/Kubernetes widgets
 
 Measured with `make bench` (real interactive shells on a pseudo-terminal, 25 runs each, median) on Fedora with zsh 5.9, comparing against plain zsh on the same machine:
 
-| | DistroZSH 2.1.0 | DistroZSH now |
+| | DistroZSH 2.1.0 | DistroZSH 2.2.0 |
 | --- | --: | --: |
 | Added time before the first prompt | ~60 ms | **~8 ms** |
 | Work per prompt (title, git branch, venv, timers) | — | **~0.2–0.4 ms**, no processes started |

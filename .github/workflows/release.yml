@@ -32,11 +32,28 @@ jobs:
           cd dist
           sha256sum distrozsh-*.tar.gz > distrozsh-${{ steps.version.outputs.VERSION }}.sha256
 
+      # Release notes are this version's section of CHANGELOG.md, so the
+      # release page says what changed for users rather than listing commits.
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION="${{ steps.version.outputs.VERSION }}"
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/       { exit }
+            found                    { print }
+          ' CHANGELOG.md > dist/RELEASE_NOTES.md
+          if [ ! -s dist/RELEASE_NOTES.md ]; then
+            echo "CHANGELOG.md has no section for $VERSION" >&2
+            exit 1
+          fi
+
+      # Tags with a hyphen (v2.3.0-rc1) are published as pre-releases.
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
+          name: DistroZSH ${{ steps.version.outputs.VERSION }}
+          body_path: dist/RELEASE_NOTES.md
           files: |
             dist/distrozsh-${{ steps.version.outputs.VERSION }}.tar.gz
             dist/distrozsh-${{ steps.version.outputs.VERSION }}.sha256
-          generate_release_notes: true
-          prerelease: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -114,7 +114,7 @@ ref_suggest() { # cmd -> REPLY
 
 # -- speed: no per-candidate subshells, cheap pre-filters ---------------------
 # Worst case for the scan: thousands of commands sharing the typo's first
-# letter and length. v2.1.0 took ~17 s here, v2.2's first rewrite ~1.4 s;
+# letter and length. v2.1.0 took ~17 s here, an early 2.2 rewrite ~1.4 s;
 # now a few ms. The budget is generous so slow CI machines never flake.
 () {
     zmodload zsh/datetime

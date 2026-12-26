@@ -14,7 +14,7 @@
 # =============================================================================
 
 : "${DISTROZSH_HOME:=$HOME/.config/distrozsh}"
-typeset -g DISTROZSH_VERSION="2.1.0"
+typeset -g DISTROZSH_VERSION="2.2.0"
 
 # ---------------------------------------------------------------------------
 # Module loader

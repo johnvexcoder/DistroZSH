@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Performance and correctness pass: faster startup, a usable command-not-found
-fallback, and fixes for long-standing prompt and history issues.
+## [2.2.0] - 2026-12-27
+
+Speed and context: DistroZSH now adds about 8 ms before the first prompt
+(down from about 60 ms), command-not-found suggestions take about 4 ms instead
+of up to 1.5 s, and the prompt shows git branch, virtualenv, SSH host, exit
+code, background jobs and slow-command duration only when they apply. Plus a
+startup benchmark enforced in CI, and fixes for long-standing prompt and
+history issues.
+
+Upgrading from 2.1.0: the layout toggle moved from `Ctrl+P` to
+`Ctrl+X Ctrl+P` (set `DISTROZSH_TOGGLE_KEY='^P'` to keep the old key), the
+plugins now load just after the first prompt (`DISTROZSH_DEFER_PLUGINS=no`
+to opt out), and context segments are on by default (`DISTROZSH_SEGMENTS=""`
+to turn them off). Re-run `./install.sh` to get the pre-compiled engine.
 
 ### Changed
 
