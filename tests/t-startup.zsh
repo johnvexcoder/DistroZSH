@@ -31,34 +31,21 @@ for d in /usr/share /usr/share/zsh/plugins /usr/share/zsh/site-contrib; do
     [[ -r $d/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && has_plugins=1
 done
 
-# Read from the pty until the accumulated output matches $1, or 10 s pass.
-_out=""
-pty_expect() { # pattern
-    local chunk deadline=$(( SECONDS + 10 ))
-    while (( SECONDS < deadline )); do
-        while zpty -rt dz chunk 2>/dev/null; do _out+="$chunk"; done
-        [[ "$_out" == $~1 ]] && return 0
-        zselect -t 5
-    done
-    return 1
-}
-
 # Start an interactive shell, wait for the prompt, query its state.
 # Sets $state to the "STATE ..." line printed by the shell.
 state=""
 start_and_query() { # extra env assignments...
-    _out=""; state=""
-    zpty dz env -i HOME="$TMP_DIR" ZDOTDIR="$TMP_DIR" TERM=xterm-256color \
-        PATH="$PATH" "$@" zsh -i
-    if ! pty_expect '*└─*'; then
+    state=""
+    t_pty_start "$TMP_DIR" "$@"
+    if ! t_pty_expect '*└─*'; then
         t_fail "prompt appears ($*)"
         zpty -d dz; return 1
     fi
     t_ok "prompt appears ($*)"
     # "S""TATE" keeps the echoed command line from matching the pattern.
     zpty -w dz 'print -r -- "S""TATE hl=${+functions[_zsh_highlight]} as=${+functions[_zsh_autosuggest_start]} hls=${(j:,:)ZSH_HIGHLIGHT_HIGHLIGHTERS} rebind=${+ZSH_AUTOSUGGEST_MANUAL_REBIND} max=$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE hooks=${(j:,:)precmd_functions} key=${$(bindkey "^X^P")#* } ctrlp=${$(bindkey "^P")#* } END"'
-    if pty_expect '*STATE hl=*END*'; then
-        state="${${_out##*STATE }%%END*}"
+    if t_pty_expect '*STATE hl=*END*'; then
+        state="${${T_OUT##*STATE }%%END*}"
     else
         t_fail "shell answers the state query ($*)"
     fi

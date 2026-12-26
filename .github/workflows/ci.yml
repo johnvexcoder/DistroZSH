@@ -43,7 +43,7 @@ jobs:
         run: |
           set -e
           zsh -n init.zsh .zshrc config.zsh
-          for f in zsh/*.zsh themes/*.zsh layouts/*.zsh scripts/preview.sh; do
+          for f in zsh/*.zsh themes/*.zsh layouts/*.zsh scripts/preview.sh scripts/bench.zsh; do
             [ -e "$f" ] && zsh -n "$f"
           done
 
@@ -56,6 +56,20 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh zsh-autosuggestions zsh-syntax-highlighting
       - name: Run tests
         run: ./tests/run.sh
+
+  bench:
+    name: Startup budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install zsh and the distribution plugins
+        run: sudo apt-get update && sudo apt-get install -y zsh zsh-autosuggestions zsh-syntax-highlighting
+      # DistroZSH adds ~8 ms to the first prompt on a desktop; shared CI
+      # runners are slower and noisier, so the budget leaves headroom while
+      # still catching a real regression (v2.1.0 added ~60 ms on the same
+      # desktop, mostly by loading the plugins before the prompt).
+      - name: Time to first prompt vs plain zsh
+        run: ./scripts/bench.zsh -n 25 --max-overhead 60
 
   preview:
     name: Preview matrix renders

@@ -49,40 +49,41 @@ if [[ "$DISTROZSH_COMMAND_CORRECTION" == "yes" ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Levenshtein distance (native ZSH, only runs when a command is missing)
+# Bounded edit distance: is b within k edits of a? (native ZSH, k = 1 or 2)
 # ---------------------------------------------------------------------------
-# Result on $REPLY (no subshell). With a third argument `max`, the search is
-# bounded: it gives up as soon as the distance must exceed `max` and returns
-# max+1, which keeps the scan over every command on $PATH cheap.
+# Suggestions only ever need "distance <= 1" or "<= 2", which is far cheaper
+# to answer than computing the exact Levenshtein distance: skip the common
+# prefix, then at the first mismatch the only options are a substitution,
+# a deletion or an insertion, and for k = 1 each is a single whole-string
+# comparison. No table, no arithmetic per character pair. This keeps the
+# scan fast even when thousands of commands share the typo's first letter
+# and length.
 # ---------------------------------------------------------------------------
-_distrozsh_cnf_levenshtein() { # a b [max] -> distance on $REPLY
-    emulate -L zsh
+_distrozsh_cnf_within1() { # a b -> 0 if edit distance <= 1
     local a="$1" b="$2"
-    local -i m=${#a} n=${#b}
-    local -i max=${3:-$(( m > n ? m : n ))}
-    local -i i j cost v best
-    local -a prev row
-    REPLY=$(( max + 1 ))
-    (( m - n > max || n - m > max )) && return 0
-    prev=( {0..$n} )
-    for (( i = 1; i <= m; i++ )); do
-        row=( $i )
-        best=$i
-        for (( j = 1; j <= n; j++ )); do
-            cost=1
-            [[ "$a[i]" == "$b[j]" ]] && cost=0
-            v=$(( row[j] + 1 ))
-            (( prev[j+1] + 1 < v )) && v=$(( prev[j+1] + 1 ))
-            (( prev[j] + cost < v )) && v=$(( prev[j] + cost ))
-            row[j+1]=$v
-            (( v < best )) && best=$v
-        done
-        # Every cell in this row already exceeds max: the final distance can
-        # only be larger, so stop early.
-        (( best > max )) && return 0
-        prev=( "${row[@]}" )
+    local -i i=1 la=${#1} lb=${#2}
+    (( la - lb > 1 || lb - la > 1 )) && return 1
+    while (( i <= la && i <= lb )) && [[ "$a[i]" == "$b[i]" ]]; do
+        (( i++ ))
     done
-    REPLY=$prev[n+1]
+    (( i > la || i > lb )) && return 0       # only a length difference left
+    # mismatch at i (1-based): ${x:i} is the rest after it, ${x:i-1} from it
+    [[ "${a:$i}" == "${b:$i}" \
+        || "${a:$i}" == "${b:$((i-1))}" \
+        || "${a:$((i-1))}" == "${b:$i}" ]]
+}
+
+_distrozsh_cnf_within2() { # a b -> 0 if edit distance <= 2
+    local a="$1" b="$2"
+    local -i i=1 la=${#1} lb=${#2}
+    (( la - lb > 2 || lb - la > 2 )) && return 1
+    while (( i <= la && i <= lb )) && [[ "$a[i]" == "$b[i]" ]]; do
+        (( i++ ))
+    done
+    (( i > la || i > lb )) && return 0
+    _distrozsh_cnf_within1 "${a:$i}" "${b:$i}" \
+        || _distrozsh_cnf_within1 "${a:$i}" "${b:$((i-1))}" \
+        || _distrozsh_cnf_within1 "${a:$((i-1))}" "${b:$i}"
 }
 
 # ---------------------------------------------------------------------------
@@ -111,8 +112,15 @@ _distrozsh_cnf_is_swap() { # a b
 # distance). Returns a comma-separated list on $REPLY.
 #
 # Runs entirely in the current shell: no subshells, no external commands.
-# Candidates are pruned by first letter and by length before any distance is
-# computed, so only a handful ever reach the Levenshtein loop.
+# Candidates are narrowed down by zsh's own (C) pattern matching before any
+# zsh code looks at them:
+#
+#   1. same first letter          ${(k)commands[(I)c*]}
+#   2. contains one of 3 pieces   a typo of up to two edits (a swapped pair
+#      of the typo, unchanged     is two edits) can touch at most two of three
+#                                 pieces, so a real match keeps one intact
+#
+# so only a handful reach the length test and the bounded edit-distance check.
 # ---------------------------------------------------------------------------
 _distrozsh_cnf_suggest() { # command
     emulate -L zsh
@@ -121,23 +129,34 @@ _distrozsh_cnf_suggest() { # command
     REPLY=""
     (( len )) || return 1
     (( len <= 4 )) && threshold=1
-    local -a suggestions
+    local -a suggestions candidates pieces
     local candidate
-    # (o): sorted, so suggestions are stable across runs.
-    for candidate in ${(ok)commands}; do
-        # Different first letter: not a close typo. Compared as strings so a
-        # bare '[' (the test utility) never reaches the arithmetic evaluator.
-        [[ "$candidate[1]" == "$cmd[1]" ]] || continue
+    # Split the typo into up to 3 pieces (fewer for 1-2 letter typos).
+    local -i parts=$(( len < 3 ? len : 3 )) j start size
+    for (( j = 0; j < parts; j++ )); do
+        start=$(( j * len / parts ))
+        size=$(( (j + 1) * len / parts - start ))
+        pieces+=( "*${(b)cmd:$start:$size}*" )
+    done
+    # (b) quotes pattern characters, so a typo such as "[[" stays literal.
+    # (o) sorts, so suggestions are stable across runs.
+    candidates=( ${(ok)commands[(I)${(b)cmd[1]}*]} )
+    candidates=( ${(M)candidates:#(${(j:|:)~pieces})} )
+    for candidate in "${candidates[@]}"; do
         [[ "$candidate" == */* || "$candidate" == "$cmd" ]] && continue
         clen=${#candidate}
         (( clen - len > threshold || len - clen > threshold )) && continue
-        if (( clen == len )) && _distrozsh_cnf_is_swap "$cmd" "$candidate"; then
-            suggestions+=("$candidate")
+        if (( threshold == 1 )); then
+            # Short commands: one edit, or one swapped pair (a swap is two
+            # edits, but it is the most common typo of all).
+            _distrozsh_cnf_within1 "$cmd" "$candidate" \
+                || { (( clen == len )) && _distrozsh_cnf_is_swap "$cmd" "$candidate" } \
+                || continue
         else
-            _distrozsh_cnf_levenshtein "$cmd" "$candidate" $threshold
-            (( REPLY > 0 && REPLY <= threshold )) || continue
-            suggestions+=("$candidate")
+            # Two edits already include every single swap.
+            _distrozsh_cnf_within2 "$cmd" "$candidate" || continue
         fi
+        suggestions+=("$candidate")
         (( ${#suggestions} >= 5 )) && break
     done
     (( ${#suggestions} )) || { REPLY=""; return 1 }

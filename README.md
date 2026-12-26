@@ -18,6 +18,8 @@
   <a href="#quick-start">Quick Start</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#layouts">Layouts</a> ·
+  <a href="#credits">Credits</a> ·
+  <a href="#support-distrozsh">Support</a> ·
   <a href="LICENSE">License</a>
 </p>
 
@@ -107,7 +109,7 @@ DistroZSH is not another Oh My Zsh. There is no framework, no plugin manager, no
 | Installs via native package manager | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Fully reversible installer | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Built-in command-not-found | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Startup time | **ms** | slow | slow | fast | slow | slow |
+| Startup time | **+8 ms** ([measured](#performance)) | slow | slow | fast | slow | slow |
 
 ---
 
@@ -130,6 +132,28 @@ DistroZSH is not another Oh My Zsh. There is no framework, no plugin manager, no
 ### Not included (by design)
 
 No battery indicator, no clocks, no CPU/RAM graphs, no Docker/Kubernetes widgets, no Powerline, no Nerd Fonts.
+
+## Performance
+
+Measured with `make bench` (real interactive shells on a pseudo-terminal, 25 runs each, median) on Fedora with zsh 5.9, comparing against plain zsh on the same machine:
+
+| | DistroZSH 2.1.0 | DistroZSH now |
+| --- | --: | --: |
+| Added time before the first prompt | ~60 ms | **~8 ms** |
+| Work per prompt (title, git branch, venv, timers) | — | **~0.2–0.4 ms**, no processes started |
+| "Did you mean?" for a mistyped command | 0.8–1.5 s | **~4 ms** |
+| External programs run at startup | 1 (`dircolors`) | **0** |
+
+How it stays light: no framework, the prompt is built once at load time, the two plugins load right after the first prompt instead of before it, the engine is pre-compiled with `zcompile`, the completion cache is only fully rebuilt once a day, and the git branch is read straight from `.git/HEAD` instead of running `git`.
+
+Check it on your own machine:
+
+```sh
+make bench                # time to first prompt vs plain zsh
+make bench BUDGET=60      # fail if DistroZSH adds more than 60 ms
+```
+
+CI runs the same benchmark on every change and fails if DistroZSH adds more than 60 ms.
 
 ---
 
@@ -283,7 +307,30 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 
 ---
 
-## Author
+## Credits
 
-**J0hn Vex Coder**
-[github.com/johnvexcoder](https://github.com/johnvexcoder)
+**Created and maintained by J0hn Vex Coder**
+<a href="https://github.com/johnvexcoder"><img src="https://img.shields.io/badge/GitHub-johnvexcoder-181717?logo=github&logoColor=white" alt="GitHub: johnvexcoder" /></a>
+
+DistroZSH stands on the work of these projects:
+
+| | Project | What DistroZSH uses |
+| :-: | --- | --- |
+| <img src="https://img.shields.io/badge/-Zsh-F15A24?logo=zsh&logoColor=white" alt="Zsh" /> | [The Z shell](https://www.zsh.org/) | the shell itself: completion, line editor, prompt engine |
+| <img src="https://img.shields.io/badge/-zsh--users-2F2F2F?logo=github&logoColor=white" alt="zsh-users" /> | [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) | history-based suggestions, loaded from your distribution's package |
+| <img src="https://img.shields.io/badge/-zsh--users-2F2F2F?logo=github&logoColor=white" alt="zsh-users" /> | [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) | highlighting as you type, loaded from your distribution's package |
+| <img src="https://img.shields.io/badge/-Kali%20Linux-557C94?logo=kalilinux&logoColor=white" alt="Kali Linux" /> | [Kali Linux](https://www.kali.org/) default zshrc | inspiration for the two-line layout, key bindings and completion styles |
+
+Distribution names and logos in [`img/`](img/) are trademarks of their respective projects. They are used only to identify the distributions DistroZSH supports, and do not imply endorsement.
+
+Thanks to everyone who has [contributed](https://github.com/johnvexcoder/DistroZSH/graphs/contributors), reported issues or shared their setup.
+
+## Support DistroZSH
+
+DistroZSH is free and MIT-licensed. If it makes your terminal better and you'd like to support its development, you can buy me a coffee on Ko-fi:
+
+<p align="center">
+  <a href="https://ko-fi.com/johnvexcoder"><img src="https://img.shields.io/badge/Ko--fi-Support%20DistroZSH-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support DistroZSH on Ko-fi" /></a>
+</p>
+
+Starring the repository and sharing it helps too.

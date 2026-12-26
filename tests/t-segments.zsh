@@ -103,50 +103,39 @@ HOME_DIR="$TMP_DIR/home"
 mkdir -p "$HOME_DIR"
 print -r -- "DISTROZSH_HOME='$REPO_DIR'; source \$DISTROZSH_HOME/init.zsh" > "$HOME_DIR/.zshrc"
 
-_out=""
-pty_expect() { # pattern
-    local chunk deadline=$(( SECONDS + 10 ))
-    while (( SECONDS < deadline )); do
-        while zpty -rt dz chunk 2>/dev/null; do _out+="$chunk"; done
-        [[ "$_out" == $~1 ]] && return 0
-        zselect -t 5
-    done
-    return 1
-}
 run() { # command, then wait for the next prompt line
-    _out=""
+    T_OUT=""
     zpty -w dz "$1"
-    pty_expect '*└─*'
+    t_pty_expect '*└─*'
 }
 strip() { print -r -- "${1//$'\e'\[[0-9;]#m/}" }
 
 setopt extended_glob
-zpty dz env -i HOME="$HOME_DIR" ZDOTDIR="$HOME_DIR" TERM=xterm-256color \
-    PATH="$PATH" DISTROZSH_DURATION_MIN=1 DISTROZSH_DEFER_PLUGINS=no zsh -i
-pty_expect '*└─*' || t_fail "interactive: prompt appears"
+t_pty_start "$HOME_DIR" DISTROZSH_DURATION_MIN=1 DISTROZSH_DEFER_PLUGINS=no
+t_pty_expect '*└─*' || t_fail "interactive: prompt appears"
 
 run "cd '$TMP_DIR/repo/sub'"
-t_contains "$(strip "$_out")" "]-[feature/login]" "interactive: git branch in the kali layout"
+t_contains "$(strip "$T_OUT")" "]-[feature/login]" "interactive: git branch in the kali layout"
 
 run "print -r -- 'ref: refs/heads/main' > ../.git/HEAD"
-t_contains "$(strip "$_out")" "]-[main]" "interactive: branch switch shows on the next prompt"
+t_contains "$(strip "$T_OUT")" "]-[main]" "interactive: branch switch shows on the next prompt"
 
 run "false"
-t_contains "$(strip "$_out")" "× 1" "interactive: non-zero exit status shown"
+t_contains "$(strip "$T_OUT")" "× 1" "interactive: non-zero exit status shown"
 run "true"
-[[ "$(strip "$_out")" == *"× 1"* ]] && t_fail "interactive: status cleared after success" \
+[[ "$(strip "$T_OUT")" == *"× 1"* ]] && t_fail "interactive: status cleared after success" \
     || t_ok "interactive: status cleared after success"
 
 run "sleep 1.2"
-t_contains "$(strip "$_out")" "1s" "interactive: duration shown for slow commands"
+t_contains "$(strip "$T_OUT")" "1s" "interactive: duration shown for slow commands"
 
 run "sleep 30 &!"   # disowned: must not count as a job
 run "sleep 30 &"
-t_contains "$(strip "$_out")" "bg:1" "interactive: background job count shown"
+t_contains "$(strip "$T_OUT")" "bg:1" "interactive: background job count shown"
 run "kill %1"
 
 run "cd '$TMP_DIR/plain'"
-[[ "$(strip "$_out")" == *"-[main]"* ]] && t_fail "interactive: no git segment outside a repo" \
+[[ "$(strip "$T_OUT")" == *"-[main]"* ]] && t_fail "interactive: no git segment outside a repo" \
     || t_ok "interactive: no git segment outside a repo"
 
 zpty -w dz "exit"

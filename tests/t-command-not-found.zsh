@@ -43,13 +43,96 @@ if [[ "$out" == *"bad output format"* ]]; then
 fi
 
 # -- engine internals: results on $REPLY, no subshells ------------------------
-_distrozsh_cnf_levenshtein kitten sitting;   t_eq "$REPLY" "3" "levenshtein: kitten/sitting = 3"
-_distrozsh_cnf_levenshtein abc abc;          t_eq "$REPLY" "0" "levenshtein: identical = 0"
-_distrozsh_cnf_levenshtein abcdef uvwxyz 2;  t_eq "$REPLY" "3" "levenshtein: bounded search returns max+1"
+_distrozsh_cnf_within1 kitten sitten && t_ok "within1: one substitution" || t_fail "within1: one substitution"
+_distrozsh_cnf_within1 kitten sittin && t_fail "within1: two edits rejected" || t_ok "within1: two edits rejected"
+_distrozsh_cnf_within2 kitten sittin && t_ok "within2: two edits" || t_fail "within2: two edits"
+_distrozsh_cnf_within2 kitten sitting && t_fail "within2: three edits rejected" || t_ok "within2: three edits rejected"
 _distrozsh_cnf_is_swap gti git    && t_ok "swap: gti/git" || t_fail "swap: gti/git"
 _distrozsh_cnf_is_swap abcd badc  && t_fail "swap: two swaps rejected" || t_ok "swap: two swaps rejected"
 _distrozsh_cnf_suggest thta
 t_eq "$REPLY" "that" "suggest: result returned on \$REPLY"
+
+# -- suggestions match a brute-force reference -------------------------------
+# Exact Levenshtein (dynamic programming), written independently of the
+# engine, plus the swap rule. Random typos of random commands, over a small
+# alphabet so near-misses are common. Catches any over-eager pre-filter.
+ref_lev() { # a b -> REPLY
+    local a="$1" b="$2"; local -i m=${#a} n=${#b} i j c v
+    local -a prev row; prev=( {0..$n} )
+    for (( i = 1; i <= m; i++ )); do
+        row=( $i )
+        for (( j = 1; j <= n; j++ )); do
+            c=$(( ${${a[i]:#${b[j]}}:+1} + 0 ))
+            v=$(( row[j] + 1 )); (( prev[j+1] + 1 < v )) && v=$(( prev[j+1] + 1 ))
+            (( prev[j] + c < v )) && v=$(( prev[j] + c )); row[j+1]=$v
+        done
+        prev=( "${row[@]}" )
+    done
+    REPLY=$prev[n+1]
+}
+ref_suggest() { # cmd -> REPLY
+    local cmd="$1" cand; local -i thr=2; local -a out
+    (( ${#cmd} <= 4 )) && thr=1
+    for cand in ${(ok)commands}; do
+        [[ "$cand[1]" == "$cmd[1]" && "$cand" != "$cmd" ]] || continue
+        ref_lev "$cmd" "$cand"
+        if (( REPLY <= thr )) || _distrozsh_cnf_is_swap "$cmd" "$cand"; then
+            out+=( "$cand" ); (( ${#out} >= 5 )) && break
+        fi
+    done
+    REPLY="${(j:, :)out}"
+}
+() {
+    local saved_path=( $path ) alphabet=abcd word typo got want
+    local -a words; local -i i k pos
+    path=(); hash -r
+    RANDOM=7
+    for (( i = 0; i < 150; i++ )); do
+        word=""; repeat $(( RANDOM % 7 + 2 )) word+="$alphabet[RANDOM % 4 + 1]"
+        words+=( "$word" ); hash "$word"=/bin/true
+    done
+    local -i bad=0 n=0
+    for (( n = 0; n < 200; n++ )); do
+        typo="$words[RANDOM % ${#words} + 1]"
+        repeat $(( RANDOM % 3 )); do            # 0-2 random edits
+            pos=$(( RANDOM % (${#typo} + 1) ))
+            case $(( RANDOM % 3 )) in
+                0) typo="${typo:0:$pos}$alphabet[RANDOM % 4 + 1]${typo:$pos}" ;;
+                1) (( ${#typo} > 1 )) && typo="${typo:0:$pos}${typo:$((pos+1))}" ;;
+                2) typo="${typo:0:$pos}$alphabet[RANDOM % 4 + 1]${typo:$((pos+1))}" ;;
+            esac
+        done
+        _distrozsh_cnf_suggest "$typo"; got="$REPLY"
+        ref_suggest "$typo"; want="$REPLY"
+        if [[ "$got" != "$want" ]]; then
+            (( bad++ < 3 )) && t_fail "suggest: '$typo' gave '$got', reference '$want'"
+        fi
+    done
+    (( bad == 0 )) && t_ok "suggest: matches brute-force reference on $n random typos"
+    path=( $saved_path ); hash -r
+}
+
+# -- speed: no per-candidate subshells, cheap pre-filters ---------------------
+# Worst case for the scan: thousands of commands sharing the typo's first
+# letter and length. v2.1.0 took ~17 s here, v2.2's first rewrite ~1.4 s;
+# now a few ms. The budget is generous so slow CI machines never flake.
+() {
+    zmodload zsh/datetime
+    local saved_path=( $path ); local -i i; local t elapsed
+    path=(); hash -r
+    for (( i = 0; i < 3000; i++ )); do hash "s$(( 100000000 + i * 7919 ))"=/bin/true; done
+    hash systemctl=/bin/true
+    t=$EPOCHREALTIME
+    _distrozsh_cnf_suggest systemctll
+    elapsed=$(( (EPOCHREALTIME - t) * 1000 ))
+    t_eq "$REPLY" "systemctl" "speed: correct suggestion among 3000 look-alikes"
+    if (( elapsed < 300 )); then
+        t_ok "speed: worst-case scan in ${elapsed%.*} ms (budget 300 ms)"
+    else
+        t_fail "speed: worst-case scan took ${elapsed%.*} ms (budget 300 ms)"
+    fi
+    path=( $saved_path ); hash -r
+}
 
 out="$(command_not_found_handler gobuster 2>&1)"
 t_contains "$out" "gobuster" "builtin: no-suggestion path still prints the command"

@@ -12,11 +12,14 @@ fallback, and fixes for long-standing prompt and history issues.
 
 ### Changed
 
-- Built-in command-not-found suggestions are about 10-20x faster (0.8-1.5 s
-  down to 45-120 ms on a ~2,700-command `$PATH`). Distances are now returned
-  on `$REPLY` instead of a subshell per candidate, candidates are pruned by
-  length before any distance is computed, and the Levenshtein loop stops as
-  soon as the threshold is exceeded. Suggestions are now sorted.
+- Built-in command-not-found suggestions went from 0.8-1.5 s to about 4 ms
+  on a ~2,700-command `$PATH` (worst case with thousands of look-alike
+  commands: ~17 s to ~8 ms), with identical suggestions. No subshell per
+  candidate any more; candidates are narrowed by zsh's own pattern matching
+  (same first letter, and an unchanged third of the typo must appear, since
+  up to two edits can touch at most two thirds); and the exact Levenshtein
+  table is replaced by a bounded "within 1 or 2 edits" check that compares
+  whole remaining strings. Suggestions are now sorted.
 - `compinit` runs its full permission audit at most once a day (`compinit -C`
   otherwise) and the dump is compiled to `zcompdump.zwc`, removing roughly
   30-40 ms from every shell start. The dump honours `$XDG_CACHE_HOME`.
@@ -46,6 +49,17 @@ fallback, and fixes for long-standing prompt and history issues.
 
 ### Added
 
+- `scripts/bench.zsh` / `make bench`: time from launch to the first prompt in
+  real interactive shells on a pseudo-terminal, DistroZSH vs plain zsh, with
+  `--max-overhead` to enforce a budget and `--engine` to compare versions.
+  Currently ~8 ms over plain zsh (v2.1.0: ~60 ms). A new CI job fails if
+  DistroZSH adds more than 60 ms.
+- Command-not-found tests: suggestions are checked against an independent
+  brute-force Levenshtein reference on 200 random typos, and the worst-case
+  scan (3,000 look-alike commands) must finish within 300 ms.
+- README: measured Performance section, Credits (zsh, zsh-users plugins,
+  Kali's zshrc, distribution trademarks, contributors) and a Ko-fi support
+  button; `.github/FUNDING.yml` adds GitHub's Sponsor button.
 - Context segments that appear only when they apply, set with
   `DISTROZSH_SEGMENTS` (default `venv git ssh status jobs duration`):
   - `git`: current branch (or short commit id when detached), read from
@@ -79,6 +93,11 @@ fallback, and fixes for long-standing prompt and history issues.
 
 ### Fixed
 
+- Interactive tests no longer hang on hosts whose `$fpath` has
+  group-writable directories (GitHub's Ubuntu runners): compinit's
+  "insecure directories" question is answered as a user would, and a test
+  that never sees its prompt now prints what the shell showed.
+- `make help` listed only the first 3 targets.
 - The prompt no longer overwrites a user-defined `precmd()`; DistroZSH now
   registers `_distrozsh_precmd` through `add-zsh-hook`.
 - `DISTROZSH_THEME_ROOT_COLOR` is now applied to the username when running as

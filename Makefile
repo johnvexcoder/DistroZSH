@@ -8,6 +8,7 @@
 #   make lint          shellcheck the bash scripts
 #   make syntax        zsh -n / bash -n syntax check every script
 #   make check         lint + syntax + tests (everything CI runs)
+#   make bench         time to first prompt vs plain zsh (BUDGET=ms to enforce)
 #   make preview       render one prompt (feed THEME=/ LAYOUT=)
 #   make screenshots   regenerate the PNG screenshot matrix
 #   make install       install on the current machine (package manager)
@@ -17,9 +18,10 @@
 
 THEME ?= fedora
 LAYOUT ?= kali
+RUNS ?= 20
 PREFIX ?= /tmp/distrozsh
 
-.PHONY: all check lint syntax test preview screenshots install uninstall clean help
+.PHONY: all check lint syntax test bench preview screenshots install uninstall clean help
 
 all: check
 
@@ -36,12 +38,16 @@ lint:
 syntax:
 	@command -v zsh >/dev/null 2>&1 || { printf 'zsh not installed.\n' >&2; exit 1; }
 	zsh -n init.zsh .zshrc config.zsh
-	zsh -n zsh/*.zsh themes/*.zsh layouts/*.zsh scripts/preview.sh
+	zsh -n zsh/*.zsh themes/*.zsh layouts/*.zsh scripts/preview.sh scripts/bench.zsh
 	@bash -n install.sh uninstall.sh scripts/distro-detect.sh scripts/make-screenshots.sh tests/run.sh
 
 ## test : run the test suite (tests/run.sh)
 test:
 	@./tests/run.sh
+
+## bench : time to first prompt vs plain zsh (RUNS=20, BUDGET=<ms> to enforce)
+bench:
+	@./scripts/bench.zsh -n $(RUNS) $(if $(BUDGET),--max-overhead $(BUDGET))
 
 ## preview : render one prompt (THEME=<name> LAYOUT=<name>)
 preview:
@@ -66,4 +72,4 @@ clean:
 	@printf 'Cleaned.\n'
 
 help:
-	@sed -n '1,40p' Makefile | sed -n 's/^## /  /p' | head -40
+	@sed -n 's/^## /  /p' Makefile
