@@ -37,3 +37,6 @@ typeset -g DISTROZSH_THEME_PROMPT_COLOR="white"
 
 # The root prompt symbol (#)
 typeset -g DISTROZSH_THEME_ROOT_PROMPT_COLOR="red"
+
+# Optional: the git branch segment (defaults to the distribution color)
+# typeset -g DISTROZSH_THEME_GIT_COLOR="yellow"

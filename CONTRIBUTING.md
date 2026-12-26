@@ -42,7 +42,7 @@ discussed first.
 
 1. Create `layouts/<name>.zsh` defining the `_distrozsh_prompt` function.
 2. Only structure goes in layouts — colors come from the active theme.
-3. Regenerate screenshots and update `docs/LAYOUTS.md` and `config.zsh`.
+3. Regenerate screenshots and update the layout list in `README.md` and `config.zsh`.
 
 ### Code style
 

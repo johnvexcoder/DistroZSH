@@ -51,6 +51,27 @@
 # DISTROZSH_DEFER_PLUGINS=yes
 
 # ---------------------------------------------------------------------------
+# Context segments (each appears only when it applies)
+# ---------------------------------------------------------------------------
+#   venv      active Python virtualenv
+#   git       current git branch (read from .git/HEAD, no git process)
+#   ssh       user@host instead of user when logged in over SSH
+#   status    exit code of the last command, when non-zero   (right side)
+#   jobs      number of background jobs, when any            (right side)
+#   duration  run time of the last command, when slow        (right side)
+# DISTROZSH_SEGMENTS="venv git ssh status jobs duration"   # "" disables all
+
+# Mark the git branch with * when there are uncommitted changes. This runs
+# `git diff` before every prompt inside every repository you enter (~5 ms),
+# so it is off. The call disables the repository-controlled programs a diff
+# can trigger (fsmonitor, pager, external diff, textconv) and is skipped in
+# repositories whose own config defines filters or includes other files.
+# DISTROZSH_GIT_DIRTY=no
+
+# Show a command's duration once it ran for at least this many seconds.
+# DISTROZSH_DURATION_MIN=3
+
+# ---------------------------------------------------------------------------
 # Command-not-found handling
 # ---------------------------------------------------------------------------
 #   auto    - distribution handler first, built-in fallback second (default)

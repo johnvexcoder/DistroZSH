@@ -46,6 +46,32 @@ fallback, and fixes for long-standing prompt and history issues.
 
 ### Added
 
+- Context segments that appear only when they apply, set with
+  `DISTROZSH_SEGMENTS` (default `venv git ssh status jobs duration`):
+  - `git`: current branch (or short commit id when detached), read from
+    `.git/HEAD` with the `read` builtin after a walk up from `$PWD`; works in
+    subdirectories, worktrees and submodules. No `git` process per prompt.
+    `DISTROZSH_GIT_DIRTY=yes` (off by default) adds `*` for uncommitted
+    changes, at the cost of one `git diff` per prompt. That call runs with
+    `--no-pager`, `core.fsmonitor=false`, `--no-ext-diff` and
+    `--no-textconv`, and is skipped in repositories whose own config
+    defines filter drivers or include/includeIf, so entering a cloned or
+    unpacked repository cannot make the prompt run commands from it.
+  - `venv`: active Python virtualenv; an in-project `.venv` is shown under
+    the project's name.
+  - `ssh`: `user@host` instead of `user` when logged in over SSH.
+  - right prompt: last exit code when non-zero (`× 1`), background job count
+    (`bg:2`), and the run time of commands slower than
+    `DISTROZSH_DURATION_MIN` seconds (default 3), measured with
+    `$EPOCHREALTIME`.
+  All four layouts place them; custom layouts opt in with
+  `${_distrozsh_seg_venv}` / `${_distrozsh_seg_git}` and
+  `DISTROZSH_FMT_VENV` / `DISTROZSH_FMT_GIT` (see the comments in layouts/kali.zsh). Themes may
+  set the optional `DISTROZSH_THEME_GIT_COLOR`. Plain glyphs only, no Nerd
+  Fonts. Cost: about 0.2 ms per prompt.
+- `tests/t-segments.zsh`: git HEAD detection (branch, subdirectory, detached,
+  worktree, no repository), duration format, `%` escaping, venv naming, and
+  live checks in an interactive shell.
 - `tests/t-startup.zsh`: starts a real interactive shell on a pseudo-terminal
   and checks the prompt, deferred and immediate plugin loading, the precmd
   hook, key bindings, the compiled completion dump and the dircolors cache.

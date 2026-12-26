@@ -22,5 +22,21 @@ __pycache__/
 # Working docs (untracked)
 TASK.md
 
+# Long-form docs are kept locally only; README.md is the published doc.
+/docs/
+
+# AI assistant instruction and context files (never published)
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+AGENT.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
+.github/copilot-instructions.md
+
 # zsh compiled files (created by install.sh / zcompile)
 *.zwc

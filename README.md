@@ -18,7 +18,6 @@
   <a href="#quick-start">Quick Start</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#layouts">Layouts</a> ·
-  <a href="docs/FAQ.md">FAQ</a> ·
   <a href="LICENSE">License</a>
 </p>
 
@@ -117,6 +116,7 @@ DistroZSH is not another Oh My Zsh. There is no framework, no plugin manager, no
 - **Automatic distribution detection** — reads `/etc/os-release` (`ID`, `ID_LIKE`, `NAME`, `PRETTY_NAME`) at load time
 - **Per-distribution color themes** — Fedora blue, Ubuntu orange, Debian red, Kali green, Arch blue, openSUSE green, and 15 more
 - **Four prompt layouts** — `kali` (default two-line box), `oneline`, `minimal`, `compact`
+- **Context that appears only when it matters** — git branch, Python virtualenv, `user@host` over SSH, plus exit code, background jobs and slow-command duration on the right. All computed inside the shell (no `git` call per prompt), about 0.2 ms per prompt
 - **User configuration without touching code** — everything in `~/.config/distrozsh/config.zsh`
 - **Custom themes** — drop a file in `~/.config/distrozsh/themes/` and you're done
 - **Excellent completion** — case-insensitive, colored, menu selection, cached
@@ -164,7 +164,7 @@ The installer will:
 
 Start a new terminal (or run `exec zsh`) when the installer finishes.
 
-> Full guide with per-distribution notes: [docs/INSTALLATION.md](docs/INSTALLATION.md)
+> Every installer option: `./install.sh --help`
 
 ---
 
@@ -190,8 +190,11 @@ DISTROZSH_SET_TITLE=yes
 | `DISTROZSH_COMMAND_CORRECTION` | `yes` | `yes`/`no` — enable ZSH's interactive spell correction |
 | `DISTROZSH_TOGGLE_KEY` | `^X^P` | key (bindkey syntax) that toggles the layout; `'^P'` for the old key, `none` to disable |
 | `DISTROZSH_DEFER_PLUGINS` | `yes` | `yes`/`no` — load autosuggestions and syntax highlighting just after the first prompt |
+| `DISTROZSH_SEGMENTS` | `venv git ssh status jobs duration` | context segments to show; `""` for none |
+| `DISTROZSH_GIT_DIRTY` | `no` | `yes` adds `*` to the branch when there are uncommitted changes (runs a hardened `git diff` on each prompt; skipped in repos whose own config defines filters or includes) |
+| `DISTROZSH_DURATION_MIN` | `3` | show a command's run time when it took at least this many seconds |
 
-See [docs/THEMES.md](docs/THEMES.md) and [docs/LAYOUTS.md](docs/LAYOUTS.md) for the full catalog.
+To write your own theme, start from [`themes/_template.zsh`](themes/_template.zsh); for a layout, copy one from [`layouts/`](layouts/) (each file documents how context segments are placed).
 
 ---
 
@@ -256,7 +259,6 @@ DistroZSH/
 ├── tests/              # test suite (tests/run.sh) + os-release fixtures
 ├── screenshots/        # generated preview matrix (PNG + ANSI)
 ├── img/                # distribution logos (official + community)
-├── docs/               # installation, themes, layouts, FAQ
 ├── Makefile            # make check / lint / test / preview / install
 └── .github/            # workflows, issue + PR templates
 ```

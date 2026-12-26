@@ -25,6 +25,9 @@
 : "${DISTROZSH_COMMAND_CORRECTION:=yes}"  # zsh interactive spell correction
 : "${DISTROZSH_TOGGLE_KEY:=^X^P}"          # layout toggle key (bindkey syntax) | none
 : "${DISTROZSH_DEFER_PLUGINS:=yes}"        # load plugins just after the first prompt
+: "${DISTROZSH_SEGMENTS=venv git ssh status jobs duration}" # context segments ("" = none)
+: "${DISTROZSH_GIT_DIRTY:=no}"             # yes: mark uncommitted changes (runs git)
+: "${DISTROZSH_DURATION_MIN:=3}"           # show command duration from N seconds
 
 # ---------------------------------------------------------------------------
 # Debian-style chroot detection (no-op unless /etc/debian_chroot exists)

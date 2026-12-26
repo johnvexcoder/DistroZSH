@@ -20,7 +20,7 @@ assignees: ''
 - [ ] ZSH files pass `zsh -n`
 - [ ] Full suite passes (`make check`)
 - [ ] `scripts/make-screenshots.sh` output is unchanged (or intentionally regenerated)
-- [ ] `README.md` / `docs/` updated where relevant
+- [ ] `README.md` updated where relevant
 - [ ] `CHANGELOG.md` updated
 - [ ] No new dependencies and no frameworks introduced
 
