@@ -8,14 +8,41 @@
 # =============================================================================
 
 # ---------------------------------------------------------------------------
-# dircolors (GNU coreutils)
+# dircolors (GNU coreutils), cached
 # ---------------------------------------------------------------------------
-if [[ -x /usr/bin/dircolors ]]; then
-    if [[ -r "$HOME/.dircolors" ]]; then
-        eval "$(dircolors -b "$HOME/.dircolors")"
-    else
-        eval "$(dircolors -b)"
+# `dircolors -b` was the only external program DistroZSH ran on every start.
+# Its output only depends on the colors database (~/.dircolors or the one
+# built into dircolors), on $TERM and on whether $COLORTERM is set, so it is
+# cached per terminal type in ~/.cache/distrozsh/ and regenerated only when
+# ~/.dircolors or the dircolors binary is newer than the cache.
+# ---------------------------------------------------------------------------
+_distrozsh_load_dircolors() {
+    local db=""
+    [[ -r "$HOME/.dircolors" ]] && db="$HOME/.dircolors"
+    local dir="${XDG_CACHE_HOME:-$HOME/.cache}/distrozsh"
+    local cache="$dir/dircolors-${${TERM:-dumb}//\//_}${COLORTERM:+-colorterm}.zsh"
+    if [[ ! -s "$cache" || "$cache" -ot /usr/bin/dircolors \
+          || ( -n "$db" && "$cache" -ot "$db" ) ]]; then
+        local out
+        out="$(dircolors -b ${db:+"$db"})" || return 1
+        if [[ -d "$dir" ]] || mkdir -p "$dir" 2>/dev/null; then
+            # Write to a temporary file and rename it into place, so a shell
+            # starting at the same moment never reads a half-written cache.
+            if print -r -- "$out" >| "$cache.$$" 2>/dev/null \
+                && zmodload -F zsh/files b:zf_mv 2>/dev/null \
+                && zf_mv -f -- "$cache.$$" "$cache" 2>/dev/null; then
+                source "$cache"
+                return
+            fi
+        fi
+        eval "$out" # cache not writable: use the fresh output directly
+        return
     fi
+    source "$cache"
+}
+
+if [[ -x /usr/bin/dircolors ]]; then
+    _distrozsh_load_dircolors
     export LS_COLORS="$LS_COLORS:ow=30;44:" # fix ls color for folders with 777 permissions
 
     alias ls='ls --color=auto'
@@ -38,6 +65,8 @@ if [[ -x /usr/bin/dircolors ]]; then
     zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
     zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 fi
+
+unfunction _distrozsh_load_dircolors
 
 # some more ls aliases
 alias ll='ls -l'

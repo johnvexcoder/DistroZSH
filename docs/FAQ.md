@@ -167,6 +167,19 @@ suggest anything.
 
 ### Startup is slower than expected
 
-The prompt itself is built once at load time with zero subprocesses. If
-startup feels slow, check for slow items elsewhere in your interactive shell
-(login scripts, NFS-mounted `$HOME`, etc.) with `zsh -x` tracing.
+The prompt itself is built once at load time with zero subprocesses, the
+plugins load just after the first prompt, and the engine files are
+pre-compiled by the installer. To see where time goes, profile a start:
+
+```zsh
+zsh -f -i -c 'zmodload zsh/zprof; source ~/.zshrc; zprof' | head -20
+```
+
+Slow items are usually elsewhere: `/etc/zshrc`, login scripts, or an
+NFS-mounted `$HOME`.
+
+### Highlighting appears a moment after the prompt
+
+That is deferred plugin loading: the prompt is drawn first and the plugins
+load right after, normally before you press a key. To load them before the
+prompt instead, set `DISTROZSH_DEFER_PLUGINS=no` in `config.zsh`.

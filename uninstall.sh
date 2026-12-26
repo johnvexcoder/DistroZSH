@@ -131,6 +131,13 @@ if [ -d "$STATE_DIR" ]; then
     echo "==> Removed DistroZSH engine: $STATE_DIR"
 fi
 
+# Runtime cache (dircolors output). Only ever contains generated files.
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/distrozsh"
+if [ -n "$HOME" ] && [ -d "$CACHE_DIR" ]; then
+    rm -rf "$CACHE_DIR"
+    echo "==> Removed DistroZSH cache: $CACHE_DIR"
+fi
+
 # ---------------------------------------------------------------------------
 # 5. Done
 # ---------------------------------------------------------------------------

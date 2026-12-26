@@ -21,3 +21,6 @@ __pycache__/
 
 # Working docs (untracked)
 TASK.md
+
+# zsh compiled files (created by install.sh / zcompile)
+*.zwc

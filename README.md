@@ -124,7 +124,7 @@ DistroZSH is not another Oh My Zsh. There is no framework, no plugin manager, no
 - **Good key bindings** — Emacs mode, word jumps, `Ctrl+X Ctrl+P` to toggle layouts
 - **Smart command-not-found** — built-in fallback with "did you mean?" typo suggestions (Levenshtein distance + adjacent-transposition detection) and distribution package-manager install hints
 - **Interactive typo correction** — optional ZSH spell correction (`CORRECT`), on by default, so `~` becomes `~/`, `git sut` becomes `git stash`, and more
-- **Fast startup** — no subprocesses in the prompt, everything built at load time
+- **Fast startup** — no subprocesses in the prompt, everything built at load time; plugins load just after the first prompt, engine files are pre-compiled
 - **Works with any standard monospace font** — Noto Sans Mono, JetBrains Mono, DejaVu Sans Mono, Fira Code
 
 ### Not included (by design)
@@ -188,6 +188,8 @@ DISTROZSH_SET_TITLE=yes
 | `DISTROZSH_HISTFILE` | `~/.zsh_history` | history database location |
 | `DISTROZSH_COMMAND_NOT_FOUND` | `auto` | `auto`, `distro`, `builtin`, or `off` — how unknown commands are handled |
 | `DISTROZSH_COMMAND_CORRECTION` | `yes` | `yes`/`no` — enable ZSH's interactive spell correction |
+| `DISTROZSH_TOGGLE_KEY` | `^X^P` | key (bindkey syntax) that toggles the layout; `'^P'` for the old key, `none` to disable |
+| `DISTROZSH_DEFER_PLUGINS` | `yes` | `yes`/`no` — load autosuggestions and syntax highlighting just after the first prompt |
 
 See [docs/THEMES.md](docs/THEMES.md) and [docs/LAYOUTS.md](docs/LAYOUTS.md) for the full catalog.
 

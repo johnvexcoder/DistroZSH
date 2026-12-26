@@ -24,6 +24,7 @@
 : "${DISTROZSH_COMMAND_NOT_FOUND:=auto}"  # auto | distro | builtin | off
 : "${DISTROZSH_COMMAND_CORRECTION:=yes}"  # zsh interactive spell correction
 : "${DISTROZSH_TOGGLE_KEY:=^X^P}"          # layout toggle key (bindkey syntax) | none
+: "${DISTROZSH_DEFER_PLUGINS:=yes}"        # load plugins just after the first prompt
 
 # ---------------------------------------------------------------------------
 # Debian-style chroot detection (no-op unless /etc/debian_chroot exists)

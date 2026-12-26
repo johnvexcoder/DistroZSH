@@ -27,6 +27,30 @@ fallback, and fixes for long-standing prompt and history issues.
   "previous history line" works again. Configurable with
   `DISTROZSH_TOGGLE_KEY` (`'^P'` restores the old key, `none` disables it).
 
+- zsh-autosuggestions and zsh-syntax-highlighting now load just after the
+  first prompt is drawn (`zle -F` on `/dev/null`, no external loader), so
+  the prompt no longer waits for them: time to first prompt dropped from
+  ~200 ms to ~135 ms in a real terminal. `DISTROZSH_DEFER_PLUGINS=no`
+  restores loading before the prompt.
+- Less work per keystroke: syntax highlighting uses only the `main` and
+  `brackets` highlighters (`pattern` had no patterns), with
+  `ZSH_HIGHLIGHT_MAXLENGTH=300`, `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=40` and
+  `ZSH_AUTOSUGGEST_MANUAL_REBIND=1`. All can be overridden in `config.zsh`.
+- `install.sh` pre-compiles the engine, themes and layouts with `zcompile`
+  (~10 ms faster startup). A file edited later is newer than its `.zwc`, so
+  zsh falls back to the source automatically.
+- `dircolors` output is cached per terminal type in
+  `~/.cache/distrozsh/` and regenerated only when `~/.dircolors` or the
+  `dircolors` binary changes: DistroZSH no longer starts any external
+  program at shell startup. `uninstall.sh` removes the cache.
+
+### Added
+
+- `tests/t-startup.zsh`: starts a real interactive shell on a pseudo-terminal
+  and checks the prompt, deferred and immediate plugin loading, the precmd
+  hook, key bindings, the compiled completion dump and the dircolors cache.
+  CI now installs both plugins so these checks run there.
+
 ### Fixed
 
 - The prompt no longer overwrites a user-defined `precmd()`; DistroZSH now

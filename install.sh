@@ -241,6 +241,21 @@ else
     echo "    keeping existing configuration: $STATE_DIR/config.zsh"
 fi
 
+# Pre-compile the engine with zcompile. `source` uses file.zwc instead of
+# parsing file whenever the .zwc is newer, which saves ~10 ms per shell start.
+# A file edited after install is newer than its .zwc, so zsh simply falls back
+# to the source: a stale .zwc can never shadow an edit. config.zsh is left
+# alone because it is meant to be edited. Failures are harmless.
+if command -v zsh >/dev/null 2>&1; then
+    # shellcheck disable=SC2016 # $1 and $f are expanded by zsh, not bash
+    if zsh -fc '
+        for f in "$1"/init.zsh(N.) "$1"/{zsh,themes,layouts}/*.zsh(N.); do
+            zcompile -- "$f" 2>/dev/null
+        done' distrozsh "$STATE_DIR"; then
+        echo "    compiled engine files (.zwc) for faster startup"
+    fi
+fi
+
 # Launcher
 cp "$SRC_ZSHRC" "$HOME/.zshrc"
 echo "    installed $HOME/.zshrc"

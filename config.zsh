@@ -46,6 +46,10 @@
 # Default Ctrl+X Ctrl+P; '^P' restores the pre-2.2 binding; none disables it.
 # DISTROZSH_TOGGLE_KEY='^X^P'
 
+# Load zsh-autosuggestions and zsh-syntax-highlighting just after the first
+# prompt is drawn instead of before it (faster prompt, same result).
+# DISTROZSH_DEFER_PLUGINS=yes
+
 # ---------------------------------------------------------------------------
 # Command-not-found handling
 # ---------------------------------------------------------------------------
